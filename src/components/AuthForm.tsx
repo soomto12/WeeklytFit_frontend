@@ -9,7 +9,7 @@ import { useUser } from '../context/UserContext'
 function AuthForm() {
   const [isLoginForm, setIsLoginForm] = useState(false)
   const navigate = useNavigate()
-  const { setToken } = useUser()
+  const { setToken, setIsNewUser } = useUser()
   const [serverError, setServerError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
@@ -40,6 +40,7 @@ function AuthForm() {
 
           const { token } = await res.json()
           localStorage.setItem('token', token)
+          setIsNewUser(false)
           setToken(token)
           navigate('/home')
       } catch (err) {
@@ -61,8 +62,9 @@ function AuthForm() {
         } else {
           const { token } = await res.json()
           localStorage.setItem('token', token)
+          setIsNewUser(true)
           setToken(token)
-          navigate('/home')
+          navigate('/onboarding')
         }
       } catch {
         setServerError('Something went wrong. Please try again.')

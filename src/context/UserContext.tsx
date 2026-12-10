@@ -15,6 +15,8 @@ type UserContextType = {
   token: string | null
   setToken: (token: string | null) => void
   logout: () => void
+  isNewUser: boolean
+  setIsNewUser: (value: boolean) => void
   error : string | null
 }
 
@@ -26,6 +28,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(
     localStorage.getItem('token')
   )
+  const [isNewUser, setIsNewUser] = useState(false)
    const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -56,6 +59,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     setUser(null)
     setToken(null)
+    setIsNewUser(false)
     localStorage.removeItem('token')
     navigate('/')
   }
@@ -69,7 +73,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
 
   return (
-    <UserContext.Provider value={{ user, setUser, token, setToken, logout, error }}>
+    <UserContext.Provider value={{ user, setUser, token, setToken, logout, error, isNewUser, setIsNewUser }}>
       {children}
     </UserContext.Provider>
   )

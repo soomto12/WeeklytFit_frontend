@@ -8,6 +8,7 @@ import { EmptyDayState } from '../components/generate/EmptyDayState'
 import { ExercisesCard } from '../components/generate/ExercisesCard'
 import { MealsCard } from '../components/generate/MealsCard'
 import { DailyLogPanel } from '../components/generate/DailyLogPanel'
+import { StartWorkoutCard } from '../components/generate/StartWorkoutCard'
 
 const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const
 
@@ -104,6 +105,7 @@ function GeneratePage() {
               {plan && (
                 <>
                   <ExercisesCard plan={plan} />
+                  <StartWorkoutCard plan={plan} />
                   <MealsCard meals={plan.meals} />
                 </>
               )}

@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import type { WorkoutFormData } from '../libs/types'
+import { EQUIPMENT_OPTIONS, type WorkoutFormData } from '../libs/types'
 import { useUser } from '../context/UserContext'
 import { usePlan } from '../context/PlanContext'
 import { API_BASE_URL } from '../libs/config'
@@ -124,7 +124,7 @@ function ProfileCard({ profile, onEdit }: { profile: WorkoutFormData; onEdit: ()
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <StatCard icon={<IconClock size={16} />} label="Daily Training" value={profile.dailyHours ? profile.dailyHours : '—'} unit={profile.dailyHours ? 'h' : undefined} />
+            <StatCard icon={<IconClock size={16} />} label="Training Window" value={profile.startTime && profile.endTime ? `${profile.startTime} – ${profile.endTime}` : '—'} />
             <div className="bg-white/3 border border-white/10 rounded-xl px-5 py-4 flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-2 text-emerald-400 mb-2">
@@ -177,6 +177,15 @@ function ProfileCard({ profile, onEdit }: { profile: WorkoutFormData; onEdit: ()
           <p className="text-neutral-500 text-xs mt-2">Showing rest days from your profile — generate a plan to see your full weekly focus.</p>
         )}
       </div>
+
+      {profile.equipment && profile.equipment.length > 0 && (
+        <div className="surface-card px-5 py-4">
+          <p className="text-xs font-medium text-neutral-500 mb-2">Equipment</p>
+          <div className="flex flex-wrap gap-2">
+            {profile.equipment.map(item => <span key={item} className="pill pill-muted">{EQUIPMENT_OPTIONS.find(o => o.value === item)?.label ?? item}</span>)}
+          </div>
+        </div>
+      )}
 
       {profile.healthIssues && (
         <div className="surface-card px-5 py-4">

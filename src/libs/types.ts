@@ -22,16 +22,29 @@ export const GOAL_PRESETS = [
   'Improve flexibility',
 ] as const
 
+// Keys must match EQUIPMENT_OPTIONS in the backend; it rejects anything else.
+export const EQUIPMENT_OPTIONS = [
+  { value: 'dumbbells', label: 'Dumbbells' },
+  { value: 'bands', label: 'Resistance bands' },
+  { value: 'kettlebell', label: 'Kettlebell' },
+  { value: 'stabilityBall', label: 'Stability ball' },
+  { value: 'medicineBall', label: 'Medicine ball' },
+  { value: 'roller', label: 'Foam / ab roller' },
+  { value: 'jumpRope', label: 'Jump rope' },
+] as const
+
 export const workoutFormSchema = z.object({
   goal: z.string().min(3, 'Goal must be at least 3 characters'),
-  dailyHours: z.string().optional(),
-  healthIssues: z.string().optional(),
-  location: z.enum(['gym', 'homeWorkOut', 'both']),
-  restDays: z.array(z.string()).optional(),
-  difficultLevel: z.enum(['beginner', 'intermidiate', 'expert']),
   age: z.string().min(1, 'Age is required'),
-  weight: z.string().optional(),
-  height: z.string().optional(),
+  height: z.string().min(1, 'Height is required'),
+  weight: z.string().min(1, 'Weight is required'),
+  difficultLevel: z.enum(['beginner', 'intermidiate', 'expert']),
+  restDays: z.array(z.string()).min(1, 'Pick at least one rest day'),
+  equipment: z.array(z.string()).optional(),
+  location: z.enum(['gym', 'homeWorkOut', 'both']),
+  healthIssues: z.string().optional(),
+  startTime: z.string().optional(),
+  endTime: z.string().optional(),
 })
 
 export type WorkoutFormData = z.infer<typeof workoutFormSchema>
@@ -48,6 +61,44 @@ export interface ApiExercise {
   rest: number
   youtubeUrl?: string
   order: number
+  phase?: 'warmup' | 'main' | 'cooldown'
+  workSec?: number | null
+  cue?: string | null
+  exerciseLibrary?: {
+    mediaUrl?: string | null
+    bodyParts?: string[]
+    targetMuscles?: string[]
+    instructions?: string[]
+  } | null
+}
+
+export type StepType = 'warmup' | 'exercise' | 'rest' | 'cooldown'
+
+/** One timed step of a coached workout session (work, rest, warm-up or cool-down). */
+export interface WorkoutStep {
+  order: number
+  startOffsetSec: number
+  clockTime: string
+  type: StepType
+  durationSec: number
+  title: string
+  instruction: string
+  exerciseId: number | null
+  setNumber: number | null
+  totalSets: number | null
+}
+
+export interface DaySession {
+  day: string
+  restDay: boolean
+  focus: string
+  coachIntro: string | null
+  coachOutro: string | null
+  startTime: string | null
+  endTime: string | null
+  totalSec: number
+  totalMinutes: number
+  steps: WorkoutStep[]
 }
 
 export type MealType = 'breakfast' | 'lunch' | 'dinner'
@@ -67,6 +118,7 @@ export interface ApiAiResult {
   updatedAt?: string
   exercises: ApiExercise[]
   foods: ApiFood[]
+  sessions?: DaySession[]
 }
 
 // ---- UI shapes (grouped by day) ----
@@ -83,6 +135,7 @@ export interface DayPlan {
   isRest: boolean
   exercises: Exercise[]
   meals: Record<MealType, string>
+  session?: DaySession
 }
 
 export type WeeklyPlans = Record<Day, DayPlan>
@@ -106,7 +159,8 @@ export function toAiResult(data: ApiAiResult): AI_Result {
     for (const f of data.foods ?? []) {
       if (f.day?.toLowerCase() === day && f.mealType in meals) meals[f.mealType] = f.name
     }
-    weeklyPlans[day] = { day, isRest: exercises.length === 0, exercises, meals }
+    const session = (data.sessions ?? []).find(s => s.day?.toLowerCase() === day)
+    weeklyPlans[day] = { day, isRest: exercises.length === 0, exercises, meals, session }
   }
   return { id: data.id, createdAt: data.createdAt, weeklyPlans }
 }

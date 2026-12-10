@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useForm, type SubmitHandler } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { workoutFormSchema, GOAL_PRESETS, type WorkoutFormData } from '../libs/types'
+import { workoutFormSchema, GOAL_PRESETS, EQUIPMENT_OPTIONS, type WorkoutFormData } from '../libs/types'
 import { API_BASE_URL } from '../libs/config'
 import { IconX } from './icons'
 
@@ -21,11 +21,23 @@ function EditProfileModal({ profile, onClose, onSave }: Props) {
 
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<WorkoutFormData>({
     resolver: zodResolver(workoutFormSchema),
-    defaultValues: profile,
+    // The API returns null for unset fields and may hold old equipment values; the form accepts neither.
+    defaultValues: {
+      ...profile,
+      healthIssues: profile.healthIssues ?? '',
+      startTime: profile.startTime ?? '',
+      endTime: profile.endTime ?? '',
+      equipment: profile.equipment?.filter(item => EQUIPMENT_OPTIONS.some(o => o.value === item)) ?? [],
+    },
   })
 
   const selectedDays = watch('restDays') ?? []
   const currentGoal = watch('goal') ?? ''
+  const selectedEquipment = watch('equipment') ?? []
+
+  const toggleEquipment = (item: string) => {
+    setValue('equipment', selectedEquipment.includes(item) ? selectedEquipment.filter(e => e !== item) : [...selectedEquipment, item])
+  }
 
   const toggleDay = (day: string) => {
     if (selectedDays.includes(day)) {
@@ -38,6 +50,8 @@ function EditProfileModal({ profile, onClose, onSave }: Props) {
   const onSubmit: SubmitHandler<WorkoutFormData> = async (data) => {
     setError(null)
     const token = localStorage.getItem('token')
+    // The backend rejects empty time strings, so leave unset times out.
+    const payload = { ...data, startTime: data.startTime || undefined, endTime: data.endTime || undefined }
     try {
       const res = await fetch(`${API_BASE_URL}/profile/update`, {
         method: 'PUT',
@@ -45,14 +59,15 @@ function EditProfileModal({ profile, onClose, onSave }: Props) {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify(payload),
       })
       const resData = await res.json()
       if (!res.ok) {
         setError(resData.message ?? 'Something went wrong.')
         return
       }
-      onSave(resData.data)
+      // The update endpoint returns only a count, so keep the submitted values.
+      onSave({ ...profile, ...data })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Network error.')
     }
@@ -104,18 +119,46 @@ function EditProfileModal({ profile, onClose, onSave }: Props) {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1">
-              <label className={labelClass}>Weight (kg)</label>
+              <label className={labelClass}>Weight (kg) <span className="text-red-400">*</span></label>
               <input {...register('weight')} type="number" placeholder="e.g. 70" className={inputClass} />
+              {errors.weight && <span className={errorClass}>{errors.weight.message}</span>}
             </div>
             <div className="flex flex-col gap-1">
-              <label className={labelClass}>Height (cm)</label>
+              <label className={labelClass}>Height (cm) <span className="text-red-400">*</span></label>
               <input {...register('height')} type="number" placeholder="e.g. 175" className={inputClass} />
+              {errors.height && <span className={errorClass}>{errors.height.message}</span>}
             </div>
           </div>
 
-          <div className="flex flex-col gap-1">
-            <label className={labelClass}>Daily Hours Available</label>
-            <input {...register('dailyHours')} type="number" placeholder="e.g. 1.5" className={inputClass} />
+          <div className="grid grid-cols-2 gap-4">
+            <div className="flex flex-col gap-1">
+              <label className={labelClass}>Training from</label>
+              <input {...register('startTime')} type="time" className={inputClass} />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label className={labelClass}>Training until</label>
+              <input {...register('endTime')} type="time" className={inputClass} />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label className={labelClass}>Equipment <span className="text-neutral-500 font-normal">(none = bodyweight only)</span></label>
+            <div className="flex flex-wrap gap-2">
+              {EQUIPMENT_OPTIONS.map(({ value: item, label }) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => toggleEquipment(item)}
+                  className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${
+                    selectedEquipment.includes(item)
+                      ? 'bg-emerald-400 text-neutral-950 border-emerald-400'
+                      : 'bg-white/3 text-neutral-400 border-white/10 hover:border-emerald-400/50'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="flex flex-col gap-2">
@@ -147,7 +190,7 @@ function EditProfileModal({ profile, onClose, onSave }: Props) {
           </div>
 
           <div className="flex flex-col gap-2">
-            <label className={labelClass}>Rest Days</label>
+            <label className={labelClass}>Rest Days <span className="text-red-400">*</span></label>
             <div className="flex flex-wrap gap-2">
               {DAYS.map((day) => (
                 <button
@@ -164,6 +207,7 @@ function EditProfileModal({ profile, onClose, onSave }: Props) {
                 </button>
               ))}
             </div>
+            {errors.restDays && <span className={errorClass}>{errors.restDays.message}</span>}
           </div>
 
           <div className="flex flex-col gap-1">

@@ -12,6 +12,8 @@ import GeneratePage from './pages/GeneratePage'
 import DashboardPage from './pages/DashboardPage'
 import SubscribePage from './pages/SubscribePage'
 import ProfilePage from './pages/ProfilePage'
+import OnboardingPage from './pages/OnboardingPage'
+import WorkoutSessionPage from './pages/WorkoutSessionPage'
 import './App.css'
 
 
@@ -29,6 +31,8 @@ function App() {
         </Route>
 
         <Route element={<ProtectedRoute />}>
+          <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route path="/workout/:day" element={<WorkoutSessionPage />} />
           <Route element={<AppShell />}>
             <Route path="/home" element={<HomePage />} />
             <Route path="/generate" element={<GeneratePage />} />
