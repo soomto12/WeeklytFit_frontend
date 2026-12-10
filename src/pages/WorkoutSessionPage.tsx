@@ -2,6 +2,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { usePlan } from '../context/PlanContext'
 import { DAYS, type StepType } from '../libs/types'
 import Spinner from '../components/Spinner'
+import { CoachAvatar } from '../components/exercise/CoachAvatar'
 import { CoachBubble } from '../components/exercise/CoachBubble'
 import { CoachPanel } from '../components/exercise/CoachPanel'
 import { ExerciseDemo } from '../components/exercise/ExerciseDemo'
@@ -71,8 +72,9 @@ function WorkoutSessionPage() {
 
         <div className="w-full max-w-3xl mx-auto flex flex-col gap-4 min-w-0">
           {coachIntro && (
-            <div className="lg:hidden">
+            <div className="lg:hidden flex flex-col items-start gap-3">
               <CoachBubble text={coachIntro} />
+              <CoachAvatar />
             </div>
           )}
           <StepInfo step={step} current={index + 1} total={steps.length} />
