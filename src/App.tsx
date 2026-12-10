@@ -24,8 +24,8 @@ function App() {
       <PlanProvider>
       <Routes>
         <Route element={<Layout />}>
-          <Route path="/" element={<LandingPage />} />
           <Route element={<GuestRoute />}>
+            <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
           </Route>
         </Route>
