@@ -223,3 +223,27 @@ export function IconBed({ size = 20, className }: IconProps) {
     </svg>
   )
 }
+
+export function IconArrowLeft({ size = 20, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} {...base}>
+      <path d="M19 12H5M11 6l-6 6 6 6" />
+    </svg>
+  )
+}
+
+export function IconPlay({ size = 20, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} {...base}>
+      <path d="M7 4l12 8-12 8z" />
+    </svg>
+  )
+}
+
+export function IconPause({ size = 20, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} {...base}>
+      <path d="M8 5v14M16 5v14" />
+    </svg>
+  )
+}
