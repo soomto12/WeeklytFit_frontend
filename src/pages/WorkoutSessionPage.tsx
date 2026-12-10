@@ -22,7 +22,8 @@ function WorkoutSessionPage() {
 
   const [index, setIndex] = useState(0)
   const [remaining, setRemaining] = useState<number | null>(null)
-  const [running, setRunning] = useState(true)
+  const [running, setRunning] = useState(false)
+  const [started, setStarted] = useState(false)
   const [finished, setFinished] = useState(false)
   const [marked, setMarked] = useState(false)
 
@@ -165,8 +166,15 @@ function WorkoutSessionPage() {
           <button type="button" disabled={index === 0} onClick={() => setIndex(i => i - 1)} className="btn-outline px-5 py-3 disabled:opacity-40">
             Back
           </button>
-          <button type="button" onClick={() => setRunning(r => !r)} className="flex-1 btn-outline py-3">
-            {running ? 'Pause' : 'Resume'}
+          <button
+            type="button"
+            onClick={() => {
+              setStarted(true)
+              setRunning(r => !r)
+            }}
+            className="flex-1 btn-outline py-3"
+          >
+            {running ? 'Pause' : started ? 'Resume' : 'Start'}
           </button>
           <button type="button" onClick={advance} className="flex-1 btn-accent py-3">
             {index === steps.length - 1 ? 'Finish' : 'Next'}
